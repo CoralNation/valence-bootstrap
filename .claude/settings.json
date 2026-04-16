@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/session-start.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__valence-core__create_entity|mcp__valence-core__update_entity|mcp__valence-core__delete_entity|mcp__valence-core__add_log_entry|mcp__valence-core__create_relationship|mcp__valence-core__complete_task|mcp__valence-core__update_me|mcp__valence-core__update_org|mcp__valence-core__o365_auth|mcp__valence-core__zoom_auth",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/refresh-context.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
