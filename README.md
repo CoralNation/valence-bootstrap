@@ -7,8 +7,9 @@ Each individual has a local vault. An agent processes their inputs -- calls, Sla
 ## Quick start
 
 ```bash
-# 1. Clone the bootstrap folder
-git clone https://github.com/CoralNation/valence-bootstrap.git valence
+# 1. Download and unzip the bootstrap
+curl -sL https://github.com/CoralNation/valence-bootstrap/releases/latest/download/valence.zip -o valence.zip
+unzip valence.zip
 
 # 2. Open it in Claude Code
 cd valence && claude
