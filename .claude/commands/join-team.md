@@ -1,12 +1,12 @@
-Join an existing Valence team. This will install Valence, set up a personal vault, and connect it to a team node. Follow each step in order.
+Join an existing Valence team. This will install Valence, set up a personal vault, and connect it to your team through the team's relay. Follow each step in order.
 
 ## Step 1: Get the Invite
 
-Ask the user: "Do you have an invite link from your team admin?"
+Ask the user: "Do you have an invite code from a teammate?"
 
-The invite link looks like: `http://host:port/join/TOKEN` or they may have been given a `valence join` command to run.
+The invite code looks like `val-...@relay-host` (the part after `@` names the team's relay), or they may have been given a `valence join` command to run.
 
-If they don't have one, tell them to ask their team admin to run `/send-invite` or `valence invite` to generate one.
+If they don't have one, tell them to ask a teammate to run `/valence-send-invite` in their own vault to generate one.
 
 ## Step 2: Check Python
 
@@ -34,7 +34,7 @@ Verify: `valence --help`
 Ask the user:
 1. "What's your name?" (becomes the display name)
 
-The node type is `individual` — team joins are always individual nodes connecting to a team.
+The node type is `individual`.
 
 ## Step 5: Initialise the Vault
 
@@ -44,34 +44,32 @@ valence init --vault . --node-type individual --display-name "{name}"
 
 ## Step 6: Join the Team
 
-Run the join command with the invite URL:
+Run the join command with the invite code:
 
 ```
-valence join {invite_url} --vault .
+valence join {invite_code} --vault .
 ```
 
 This will:
-- Redeem the invite token with the team node
-- Exchange authentication tokens
-- Configure sync peers, relay URL, and encryption key
-- Set up the vault for team sync
+- Redeem the invite code at the team's relay
+- Save the team key and the teammates' signing keys
+- Set the relay URL, so the vault is now shared via the relay
+- Start syncing with the team
 
-If the join fails with a connection error, the team node may not be directly reachable. Check:
-- Are you on the same network as the team node?
-- If not, the relay should handle cross-network sync automatically after the initial join
+Sharing only ever goes through the relay; no direct connection to a teammate's machine is needed.
 
 ## Step 7: Confirm Success
 
 After join completes, verify:
-1. Run `valence sync-status --vault .` to check the peer connection
+1. Run `valence sync-status --vault .` to check the relay connection
 2. Read the new CLAUDE.md to confirm vault identity
 
 Tell the user:
 
 "You're connected to the team. Here's your setup:
 - **Your Node**: {node_id} ({display_name})
-- **Connected to**: {team_node_id}
-- **Sync**: configured via {direct/relay}
+- **Team**: {team name from the join output}
+- **Sync**: through the team's relay ({relay_url})
 
 **Next step**: Restart Claude Code in this directory to activate the MCP tools.
 
@@ -82,6 +80,7 @@ After restarting, shared entities from the team will start appearing in your vau
 
 ## Troubleshooting
 
-- **Connection refused on join** — The team node may be behind a firewall or NAT. Ask the team admin to confirm the node is running and the URL is correct.
-- **Token expired** — Invite tokens have an expiry. Ask the admin to generate a new one.
-- **Sync not working after join** — Run `valence sync-status --vault .` to check peer status. The relay at valence-relay.onrender.com handles cross-network sync automatically.
+- **Can't reach the relay on join** — Run `valence relay check <relay-url>` (the part of the code after `@`) and share the result with the teammate who invited you.
+- **Code expired or already used** — Invite codes expire and work once. Ask the teammate for a new one.
+- **Older code without `@relay-host`** — Ask the teammate which relay the team uses and run `valence join {invite_code} --relay <url> --vault .`.
+- **Sync not working after join** — Run `valence sync-status --vault .` to check the relay connection and `valence members --vault .` to check the teammates' signing keys arrived.

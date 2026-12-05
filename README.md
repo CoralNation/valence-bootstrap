@@ -85,7 +85,7 @@ Custom entity types can be created with `valence schema create`.
 
 Valence enforces a strict boundary between shared and private content:
 
-- **Shared zones** sync to connected team nodes
+- **Shared zones** sync to teammates through the team's relay
 - **Private zones** (`_private: true` on entities, `_`-prefixed fields, private log entries, `<!-- privacy:private -->` sections) never leave the local vault
 - Sync export strips all private content before transmission
 
@@ -152,5 +152,5 @@ Full documentation lives in the [main Valence repository](https://github.com/Cor
 | Runtime | Python 3.10+ |
 | Agent | Claude Code + MCP server |
 | Storage | SQLite (events, entities, relationships) + ChromaDB (vector embeddings) |
-| Sync | Cursor-based log replication, relay server for remote peers |
+| Sync | Cursor-based log replication through a team-hosted relay (no direct peers) |
 | Interface | Markdown vault (compatible with Obsidian) |
