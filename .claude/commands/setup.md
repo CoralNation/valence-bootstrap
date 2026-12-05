@@ -87,7 +87,7 @@ Then stop. MCP tools aren't available until restart.
 
 Use MCP tools to build a status picture:
 
-Read the **Vault Status** table from `CLAUDE.md` — it contains the current configuration state for all components (Profile, Organisation, Zoom, O365, Sync peers, Relay). This table is kept up to date by the refresh-context hook.
+Read the **Vault Status** table from `CLAUDE.md` — it contains the current configuration state for all components (Profile, Organisation, Zoom, O365, Relay). This table is kept up to date by the refresh-context hook.
 
 If `CLAUDE.md` doesn't have a Vault Status section (older vault), fall back to calling `get_me`, `get_org`, and reading `.valence/config.yaml`.
 
@@ -104,8 +104,8 @@ Present the status from CLAUDE.md, then the menu. Example:
 | Profile | {Configured / Not configured} — {role if set, or "no role set"} |
 | Organisation | {Configured / Not configured / N/A} — {org name if set} |
 | Entities | {count} entities ({breakdown by type}) |
-| Sync peers | {count} peers connected |
-| Relay | {relay_url or "not configured"} |
+| Sharing | {Local only / Shared via relay ({relay_url})} |
+| Teammates | {count from `valence members --vault .`, or "none"} |
 | Encryption | {Enabled / Disabled} |
 | Node type | {individual / team} |
 | Slack | {Connected / Not connected} (Claude connector) |
@@ -117,7 +117,7 @@ Present the status from CLAUDE.md, then the menu. Example:
 **What would you like to configure?**
 
 1. **Profile & org** — Set up your role, org, responsibilities, and focus areas
-2. **Sync & peers** — View peers, configure relay, manage connections
+2. **Sharing & relay** — Invite teammates, see who you share with, check or move the relay
 3. **Integrations** — Configure Zoom, connectors, and Valence integrations
 4. **Node settings** — Change display name or node type
 5. **Done** — Exit setup
@@ -194,18 +194,18 @@ Save org context with `update_org`:
 
 After saving, confirm what was set and return to the menu.
 
-### Sub-flow 2: Sync & Peers
+### Sub-flow 2: Sharing & Relay
 
-Show current peer list from config. Then offer:
+Valence is local only until the first teammate joins. Sharing always goes through a relay; there are no direct peer connections.
+
+Show the sharing state (Local only or Shared via relay, and the relay URL from `valence relay show --vault .`) and the teammates from `valence members --vault .`. Then offer:
 - **View sync status** — run `valence sync-status --vault .` and display the output
-- **Generate invite** — call `generate_invite` to create a relay invite code. Share the code with the other person — they join with `valence join <code>`. No direct connectivity needed.
-- **Generate direct invite** — only if the user specifically wants a direct HTTP invite (e.g., both nodes on the same LAN). Run `valence invite --direct --vault .` and share the resulting URL.
-- **Update relay URL** — ask for new relay URL, update config
-- **Update relay token** — ask for new token, update config
-
-**Important:** Default invites use the relay. Do not generate direct invites unless the user explicitly requests it. Individual nodes move between networks, so relay-based sync is the reliable default.
-
-For config changes, read the current `.valence/config.yaml`, update the relevant field, and write it back.
+- **What's shared** — run `valence share-status --vault .` to show what is waiting for or received by each teammate
+- **Invite a teammate** — call `generate_invite` to create a relay invite code (it looks like `val-...@relay-host`). Share the code with the other person — they join with `valence join <code>`. In a local-only vault the first invite turns the relay on, so the team needs a relay first (next item).
+- **Set up the team's relay** — Valence has no default relay. Run `valence relay create --vault .` to create the team's own relay (Cloudflare, Render, or self-hosted steps), or `valence relay check <url>` to test a relay someone already runs.
+- **Move to another relay** — `valence relay move <url> --vault .` moves the whole team without re-invites.
+- **Rotate the team key** — `valence relay-rotate-key --vault .` if a key may have leaked; teammates then need a new invite.
+- **Remove a teammate** — `valence member-revoke <node> --vault .`
 
 After changes, confirm and return to the menu.
 
